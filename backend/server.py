@@ -327,7 +327,7 @@ class SkipFields(BaseModel):
     lowres_calibrated: bool = False
     # Anima frequency-decoupled guidance: coarse CFG scale below σ 0.90 (1 = off).
     fdg_low: float = Field(1.0, ge=0.0, le=1.0)
-    # Anima EWMA forecast: skip the model on this share of the steps below forecast_sigma (0 = off).
+    # EWMA forecast: skip the model on this share of the steps below forecast_sigma (0 = off).
     forecast_ratio: float = Field(0.0, ge=0.0, lt=1.0)
     forecast_sigma: float = Field(0.75, gt=0.0, le=1.0)
 
@@ -720,9 +720,15 @@ def _skip_kwargs(p: SkipFields, slg_scale: Optional[float] = None,
         kwargs["lowres_calibrated"] = True
     if not moss and p.fdg_low < 1.0:
         kwargs["fdg_low"] = float(p.fdg_low)
-    if not moss and p.forecast_ratio > 0:
-        kwargs.update(forecast_ratio=float(p.forecast_ratio), forecast_sigma=float(p.forecast_sigma))
     return kwargs
+
+
+def _forecast_kwargs(p: SkipFields) -> dict:
+    """The EWMA forecast options of any family. The keys appear only while the
+    forecast is on, so an off run keeps its metadata and base-image fingerprint."""
+    if p.forecast_ratio > 0:
+        return {"forecast_ratio": float(p.forecast_ratio), "forecast_sigma": float(p.forecast_sigma)}
+    return {}
 
 
 def _run_generation(p: GeneratePayload, on_progress: Callable[[int, int], None],
@@ -787,7 +793,7 @@ def _run_generation(p: GeneratePayload, on_progress: Callable[[int, int], None],
             width=int(p.width), height=int(p.height),
             strength=float(p.strength), **common,
         )
-        gen_kwargs.update(_skip_kwargs(p))
+        gen_kwargs.update(_skip_kwargs(p), **_forecast_kwargs(p))
         gen_fn = ENGINE.generate_i2i
     elif p.mode == "inpaint":
         if not p.input_image or not p.mask_image:
@@ -798,7 +804,7 @@ def _run_generation(p: GeneratePayload, on_progress: Callable[[int, int], None],
             width=int(p.width), height=int(p.height),
             strength=float(p.strength), **common,
         )
-        gen_kwargs.update(_skip_kwargs(p))
+        gen_kwargs.update(_skip_kwargs(p), **_forecast_kwargs(p))
         gen_fn = ENGINE.generate_inpaint
     elif p.mode == "edit":
         if ENGINE.loaded_family != "flux2":
@@ -824,7 +830,7 @@ def _run_generation(p: GeneratePayload, on_progress: Callable[[int, int], None],
             shift=float(p.shift), **common,
         )
         gen_fn = ENGINE.generate_t2i
-        gen_kwargs.update(_skip_kwargs(p))
+        gen_kwargs.update(_skip_kwargs(p), **_forecast_kwargs(p))
 
     t0 = time.perf_counter()
     # Reuse the last base when only the post passes changed. Seed -1 asks for
@@ -1002,7 +1008,8 @@ def _run_xyz(p: XYZPayload, on_progress: Callable[..., None],
     def cell_kwargs(kw: dict) -> dict:
         kw = dict(kw)
         skip = _skip_kwargs(p, kw.pop("slg_scale", None), kw.pop("slg_layers", None))
-        return {**kw, **_settings_knobs(kw["sampler"], kw["scheduler"], p.teacache), **skip}
+        return {**kw, **_settings_knobs(kw["sampler"], kw["scheduler"], p.teacache), **skip,
+                **_forecast_kwargs(p)}
 
     # A Checkpoint or Text Encoder axis leaves the last swept files loaded;
     # reload the user's.

@@ -1759,7 +1759,7 @@ class Engine:
             kwargs["lowres_calibrated"] = True
         if self._loaded.family == MODEL_FAMILY_ANIMA and fdg_low < 1.0:
             kwargs["fdg_low"] = fdg_low
-        if self._loaded.family == MODEL_FAMILY_ANIMA and forecast_ratio > 0:
+        if forecast_ratio > 0:
             kwargs.update(forecast_ratio=forecast_ratio, forecast_sigma=forecast_sigma)
         self._last_reward = ""
         reward_fn = (reward_fn_for(prompt) if self._loaded.family == MODEL_FAMILY_ANIMA
@@ -1910,7 +1910,7 @@ class Engine:
             gen_kwargs["lowres_calibrated"] = True
         if self._loaded.family == MODEL_FAMILY_ANIMA and fdg_low < 1.0:
             gen_kwargs["fdg_low"] = fdg_low
-        if self._loaded.family == MODEL_FAMILY_ANIMA and forecast_ratio > 0:
+        if forecast_ratio > 0:
             gen_kwargs.update(forecast_ratio=forecast_ratio, forecast_sigma=forecast_sigma)
         try:
             image, pipeline_info = gen(**gen_kwargs)
@@ -2016,7 +2016,7 @@ class Engine:
             gen_kwargs["lowres_calibrated"] = True
         if self._loaded.family == MODEL_FAMILY_ANIMA and fdg_low < 1.0:
             gen_kwargs["fdg_low"] = fdg_low
-        if self._loaded.family == MODEL_FAMILY_ANIMA and forecast_ratio > 0:
+        if forecast_ratio > 0:
             gen_kwargs.update(forecast_ratio=forecast_ratio, forecast_sigma=forecast_sigma)
         try:
             image, pipeline_info = gen(**gen_kwargs)

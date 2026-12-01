@@ -631,7 +631,8 @@ def test_lowres_submit_guard(monkeypatch, family, graphs, compiled, teacache, co
     assert server._slg_conflict(server.GeneratePayload(prompt="p", teacache=teacache)) is None
 
 
-def test_forecast_is_sent_for_anima_only_when_on(monkeypatch):
+@pytest.mark.parametrize("family", ["anima", "moss_image", "sdxl", "sd15", "flux", "krea2", "z_image"])
+def test_forecast_is_sent_for_every_family_when_on(monkeypatch, family):
     seen = {}
 
     def fake(**kw):
@@ -639,7 +640,7 @@ def test_forecast_is_sent_for_anima_only_when_on(monkeypatch):
         seen.update(kw)
         raise RuntimeError("stop")
 
-    def run(family, **kw):
+    def run(**kw):
         loaded = _anima_loaded() if family == "anima" else LoadedModel(
             name="x", family=family, model=object(), native_res=1024)
         monkeypatch.setattr(ENGINE, "_loaded", loaded)
@@ -648,8 +649,6 @@ def test_forecast_is_sent_for_anima_only_when_on(monkeypatch):
             server._run_generation(server.GeneratePayload(prompt="a fox", **kw), lambda *a: None)
         return seen.get("forecast_ratio"), seen.get("forecast_sigma")
 
-    assert run("anima") == (None, None)
-    assert run("anima", forecast_ratio=0.4) == (0.4, 0.75)
-    assert run("anima", forecast_ratio=0.3, forecast_sigma=0.6) == (0.3, 0.6)
-    assert run("moss_image", forecast_ratio=0.4) == (None, None)
-    assert run("sdxl", forecast_ratio=0.4) == (None, None)
+    assert run() == (None, None)
+    assert run(forecast_ratio=0.4) == (0.4, 0.75)
+    assert run(forecast_ratio=0.3, forecast_sigma=0.6) == (0.3, 0.6)
