@@ -55,7 +55,8 @@ network/share flags, architecture, and status.
   `secant_onset` / `cogent3_pump_onset`). Off by default; old seeds change when on.
 - **EWMA forecasting.** Opt-in Generate setting for every model family (SD 1.5,
   SDXL, Anima, FLUX, Krea 2, MOSS-Image, Z-Image) in txt2img, img2img and inpaint,
-  ported from galpt's infinity-diffusion. On "share of steps" of the steps below
+  ported from galpt's infinity-diffusion. The same two settings also apply to the
+  detailer and to the upscaler's tile passes. On "share of steps" of the steps below
   "below σ" (defaults 0.15 and 0.75), spread evenly, the model is not called at all
   (cond, uncond and SLG passes). The sampler gets an exponentially weighted average
   (0.8 new, 0.2 old) of the x0 estimates from earlier steps instead. The first and

@@ -579,7 +579,7 @@
           </div>
           <ol class="footnotes">
             <li x-show="modelType==='SD/SDXL'">DeepCache reuses the UNet's deep features on some steps. Every step still runs the model, but cached steps only run its shallow (detail) layers.</li>
-            <li>EWMA forecasting skips the whole model on a share of the late, low-noise steps and uses an exponentially weighted moving average of the model's earlier outputs in its place. The first and last step always run. A higher share is faster but softens fine detail, and it changes the image for a given seed.</li>
+            <li>EWMA forecasting skips the whole model on a share of the late, low-noise steps and uses an exponentially weighted moving average of the model's earlier outputs in its place. The first and last step always run. A higher share is faster but softens fine detail, and it changes the image for a given seed. It also speeds up the detailer and upscaler passes.</li>
             <li x-show="modelType==='SD/SDXL'">They save time in different ways. You could use either one or both together.</li>
           </ol>
         </fieldset>

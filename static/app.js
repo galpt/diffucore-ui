@@ -2204,6 +2204,8 @@ document.addEventListener('alpine:init', () => {
           teacache_forecast: this.form.teacacheForecast,
           teacache_rule: this.form.teacacheRule,
           teacache_sigma_floor: this.form.teacacheFloor,
+          forecast_ratio: this.form.forecastOn ? this.form.forecastRatio : 0,
+          forecast_sigma: this.form.forecastSigma,
           preview: this.preview,
           blur_check: this.blurOn,
         };
@@ -2318,6 +2320,8 @@ document.addEventListener('alpine:init', () => {
           teacache_forecast: this.form.teacacheForecast,
           teacache_rule: this.form.teacacheRule,
           teacache_sigma_floor: this.form.teacacheFloor,
+          forecast_ratio: this.form.forecastOn ? this.form.forecastRatio : 0,
+          forecast_sigma: this.form.forecastSigma,
           preview: this.preview,
           blur_check: this.blurOn,
         };
