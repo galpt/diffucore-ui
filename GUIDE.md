@@ -67,6 +67,9 @@ network/share flags, architecture, and status.
     of the run on every family. SD 1.5 and SDXL use a σ that goes well above 1,
     so the engine compares σ/(1+σ) with it. Their cutoff is σ = s/(1-s), so the
     default 0.75 is σ 3.0.
+  - Shifted flow schedules keep most of their steps above 0.75. FLUX.2 klein
+    forecasts none of its 4 default steps and 1 of 12 at 12 steps, so raise
+    "below σ" there to see a speedup.
   - Anima: the share is capped by how many steps fall below σ (on pump_taper@32,
     8 of 32). Above 0.15 there, forecast steps run back to back (all 8 from 0.25
     up) and fine detail (irises, hair strands) smears.
